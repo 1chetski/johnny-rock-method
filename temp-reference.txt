@@ -1,0 +1,77 @@
+export default function JohnnyFitnessLuxurySite() {
+  const classes = [
+    ['01', 'Pilates Flow', 'Reformer-inspired strength, posture, core control, and long elegant movement.'],
+    ['02', 'Rebounder Cardio', 'Low-impact cardio for energy, coordination, lymphatic flow, and joint-friendly conditioning.'],
+    ['03', 'Kettlebell Strength', 'Functional power for hips, shoulders, posture, balance, and everyday strength.'],
+    ['04', 'Mobility Rituals', 'Recovery-based movement to restore range, ease tension, and keep the body feeling young.'],
+  ]
+
+  const proof = [
+    '30 years in fitness and wellness',
+    'Pilates, strength, mobility, cycling, TRX, kettlebells, and conditioning',
+    'Luxury club and resort-level teaching experience',
+  ]
+
+  return (
+    <main className="min-h-screen bg-[#d7e3d2] text-[#b89b5e] font-serif overflow-hidden selection:bg-[#b89b5e] selection:text-white">
+      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_15%_8%,rgba(255,255,255,0.55),transparent_30%),radial-gradient(circle_at_90%_12%,rgba(184,155,94,0.16),transparent_32%),linear-gradient(180deg,rgba(255,255,255,0.18),transparent_40%)]" />
+
+      <header className="fixed top-0 left-0 right-0 z-50 border-b border-[#b89b5e]/25 bg-[#d7e3d2]/82 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+          <div className="uppercase tracking-[0.42em] text-sm text-[#96783c] font-sans">Johnny Fitness</div>
+          <nav className="hidden md:flex gap-9 text-xs uppercase tracking-[0.22em] text-[#5f7a62] font-sans">
+            <a href="#method" className="hover:text-[#96783c] transition">Method</a>
+            <a href="#experience" className="hover:text-[#96783c] transition">Experience</a>
+            <a href="#library" className="hover:text-[#96783c] transition">Classes</a>
+            <a href="#membership" className="hover:text-[#96783c] transition">Membership</a>
+          </nav>
+          <button className="bg-[#b89b5e] text-white px-6 py-3 rounded-full text-xs uppercase tracking-[0.22em] font-sans shadow-[0_10px_30px_rgba(121,92,35,0.18)] hover:translate-y-[-2px] transition">
+            Train With Johnny
+          </button>
+        </div>
+      </header>
+
+      <section className="relative min-h-screen px-6 pt-32 pb-20 flex items-center">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-[1fr_0.92fr] gap-24 items-center relative z-10">
+          <div className="max-w-3xl">
+            <div className="flex items-center gap-5 mb-9">
+              <div className="w-20 h-px bg-[#b89b5e]" />
+              <span className="font-sans text-xs uppercase tracking-[0.28em] text-[#96783c]">Premium Fitness • Pilates • Longevity</span>
+            </div>
+
+            <h1 className="text-5xl md:text-7xl lg:text-[6.9rem] leading-[0.9] font-light tracking-[-0.055em] mb-8 text-[#96783c]">
+              Train with purpose.
+              <br />
+              Move with control.
+              <br />
+              Age with strength.
+            </h1>
+
+            <p className="font-sans text-lg md:text-xl leading-9 text-[#496b55] max-w-2xl mb-10">
+              A premium online training experience created by Johnny Archer, bringing 30 years of fitness, Pilates, strength, mobility, and wellness expertise into clear, intelligent classes you can follow anywhere.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-5 font-sans mb-12">
+              <button className="bg-[#b89b5e] text-white px-9 py-4 rounded-full uppercase tracking-[0.18em] text-xs shadow-[0_14px_38px_rgba(121,92,35,0.22)] hover:translate-y-[-3px] transition">
+                Start Training With Johnny
+              </button>
+              <button className="border border-[#b89b5e]/45 text-[#96783c] px-9 py-4 rounded-full uppercase tracking-[0.18em] text-xs hover:bg-white/35 transition">
+                Experience The Method
+              </button>
+            </div>
+
+            <div className="grid sm:grid-cols-3 gap-4 font-sans">
+              {proof.map((item) => (
+                <div key={item} className="border border-[#b89b5e]/25 bg-white/20 backdrop-blur rounded-3xl p-5 text-sm leading-6 text-[#496b55]">
+                  {item}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative">
+            <div className="absolute -top-10 -right-10 w-64 h-64 rounded-full border border-[#b89b5e]/25" />
+            <div className="absolute -bottom-16 -left-12 w-80 h-80 rounded-full bg-[#b89b5e]/12 blur-3xl" />
+            <div className="relative aspect-[4/5] rounded-[8rem_8rem_2.5rem_2.5rem] overflow-hidden border border-[#b89b5e]/35 shadow-[0_24px_75px_rgba(66,84,62,0.18)]">
+              <img
+                src="https://images.unsplash.com/photo-1599901860904-17e6ed7083a0?q=80&w=1400&auto=format&fit=crop
