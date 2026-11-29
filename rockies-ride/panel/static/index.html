@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Rockies Ride</title>
+<style>
+  :root { --bg:#0f151b; --card:#18222b; --line:#2a3846; --text:#eef3f7; --dim:#9fb0bf;
+          --go:#2f8f6f; --go2:#3aa982; --warn:#d99a2b; --bad:#c9524a; --blue:#3b7fd1; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--text); font:18px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+         padding: max(16px, env(safe-area-inset-top)) 16px 40px; }
+  main { max-width: 980px; margin: 0 auto; display:flex; flex-direction:column; gap:18px; }
+  h1 { font-size:30px; margin:4px 0 0; letter-spacing:-.02em; }
+  h2 { font-size:21px; margin:0 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .chip { font-size:15px; padding:6px 12px; border-radius:999px; background:#22303c; color:var(--dim); }
+  .chip.ok { background:#173a2f; color:#8ee0bd; } .chip.bad { background:#47231f; color:#ffb4a8; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:12px; }
+  button, .btn { font:600 20px -apple-system, sans-serif; color:#fff; background:var(--go); border:0; border-radius:16px;
+         min-height:72px; padding:14px 16px; cursor:pointer; text-decoration:none; display:flex; align-items:center;
+         justify-content:center; text-align:center; }
+  button:active, .btn:active { transform: scale(.98); }
+  button.big { background:var(--go2); } button.alt { background:#30506e; } button.pause { background:var(--warn); }
+  button.small, .btn.small { min-height:52px; font-size:17px; border-radius:12px; }
+  button:disabled { opacity:.4; }
+  .bar { height:26px; background:#0b1015; border-radius:13px; overflow:hidden; border:1px solid var(--line); }
+  .bar > div { height:100%; width:0; background:linear-gradient(90deg,var(--go),#59c79c); transition:width .6s; }
+  .stats { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:10px 0 4px; font-size:19px; }
+  .dim { color:var(--dim); font-size:16px; }
+  img.frame, video { width:100%; border-radius:14px; background:#000; display:block; margin-top:12px; aspect-ratio:16/9; object-fit:cover; }
+  .ride { border-top:1px solid var(--line); padding:14px 0; } .ride:first-of-type { border-top:0; }
+  .ride .row { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:10px; margin-top:10px; }
+  ol { padding-left:22px; margin:0; } li { margin:6px 0; }
+  .warnbox { background:#3b2b12; border:1px solid #6b4c17; border-radius:14px; padding:12px 14px; font-size:16px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; } td,th { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+  pre { white-space:pre-wrap; font-size:13px; color:var(--dim); max-height:300px; overflow:auto; }
+  input[type=file] { font-size:17px; color:var(--dim); }
+  details summary { cursor:pointer; font-size:19px; font-weight:600; }
+  #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#24323f; padding:14px 20px;
+           border-radius:14px; display:none; max-width:90vw; white-space:pre-wrap; font-size:16px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Rockies Ride</h1>
+    <div class="dim">Icefields Parkway · Lake Louise → Columbia Icefield</div>
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <section class="card">
+    <h2>Render</h2>
+    <div id="engineWarn" class="warnbox" style="display:none;margin-bottom:12px">
+      Using <b>stand-in</b> graphics and music. Add your RideBuilder notebook in <i>Setup</i> below before rendering a class video.
+    </div>
+    <div class="grid">
+      <button class="big" style="flex-direction:column" onclick="go('/api/render/preview')">Render preview<span style="font-size:15px;font-weight:400;opacity:.8">3 × 20 s · 1080p</span></button>
+      <button class="big" onclick="confirmGo('/api/render/full','Render the full 40-minute 4K ride? This takes many hours.')">Render full 40-min ride</button>
+      <button class="alt" onclick="confirmGo('/api/render/35','Render the 35-minute ride (section 6 removed)?')">Render 35-min ride</button>
+      <button class="pause" onclick="go('/api/pause')">Pause</button>
+      <button class="alt" onclick="go('/api/resume')">Resume</button>
+    </div>
+    <div style="margin-top:18px">
+      <div class="bar"><div id="bar"></div></div>
+      <div class="stats"><span id="done">–</span><span id="left"></span></div>
+      <div class="dim" id="msg"></div>
+      <img class="frame" id="frame" alt="Latest rendered frame" style="display:none">
+    </div>
+  </section>
+
+  <section class="card" id="previewCard" style="display:none">
+    <h2>Preview</h2>
+    <video id="previewVid" controls playsinline preload="metadata"></video>
+  </section>
+
+  <section class="card">
+    <h2>Finished rides</h2>
+    <div id="rides" class="dim">No finished rides yet.</div>
+  </section>
+
+  <section class="card">
+    <h2>Playing it in class (smooth, no buffering)</h2>
+    <ol>
+      <li><b>Before class</b>, on your iPad open the <b>Google Drive</b> app and the folder <b>Ride Videos</b>.</li>
+      <li>Tap <b>⋯</b> next to the ride (the <b>1080p</b> file is plenty for most screens; take <b>4k</b> for a 4K TV/projector) and choose <b>Make available offline</b>. Wait until it shows the offline tick — a 40-min 4K ride is about 5 GB, 1080p about 2.5 GB.</li>
+      <li>At the gym, open the ride in Google Drive and press play. It plays from the iPad itself, so the gym Wi-Fi doesn't matter.</li>
+      <li>Send it to the big screen: <b>HDMI</b> (Apple USB-C/Lightning Digital AV adapter — most reliable) or <b>AirPlay</b> (Control Centre → Screen Mirroring → the Apple TV/screen).</li>
+      <li>Turn on <b>Do Not Disturb</b> and set <b>Auto-Lock: Never</b> for the class.</li>
+    </ol>
+    <p class="dim">Alternative: <b>Download to iPad</b> below saves the file in the Files app (works on any Wi-Fi via Tailscale).<br>
+    Backup from the cloud: <b>Upload to YouTube</b> makes an unlisted video that streams in 4K and adapts to the Wi-Fi speed. Google limits new projects to <i>Private</i> uploads; if so, open the YouTube Studio app → the video → Visibility → <b>Unlisted</b>.</p>
+  </section>
+
+  <section class="card">
+    <details id="setup">
+      <summary>Setup</summary>
+      <div style="margin-top:14px; display:flex; flex-direction:column; gap:14px">
+        <div>
+          <b>1 · Your RideBuilder notebook</b>
+          <div class="dim">Choose RideBuilder.ipynb (from Files) — funk.py, sections.py and ridebuilder.py are copied out unchanged.</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px">
+            <input type="file" id="nb" accept=".ipynb,application/x-ipynb+json,application/json">
+            <button class="small alt" onclick="extract()">Extract my RideBuilder notebook</button>
+          </div>
+        </div>
+        <div>
+          <b>2 · Map data</b> <span class="dim" id="prep"></span>
+          <div style="margin-top:8px"><button class="small alt" onclick="go('/api/prepare')">Prepare map data</button></div>
+        </div>
+        <div id="mapBox" style="display:none">
+          <b>3 · The real road stretches chosen for your class</b>
+          <img id="map" class="frame" style="object-fit:contain;aspect-ratio:auto" alt="Route map">
+          <table id="stretches"></table>
+          <p><a class="btn small alt" href="/checklist" target="_blank" id="checkLink">Landscape import numbers for Unreal</a></p>
+        </div>
+        <details><summary class="dim">Log</summary><pre id="log"></pre></details>
+      </div>
+    </details>
+  </section>
+</main>
+<div id="toast"></div>
+<script>
+const $ = id => document.getElementById(id);
+function toast(t){ const e=$('toast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none', 5000); }
+async function go(url){ const r = await fetch(url,{method:'POST'}); if(r.status===401) return location='/login';
+  const j = await r.json(); toast(j.message || (j.ok ? 'OK' : 'Could not do that')); refresh(); }
+function confirmGo(url, q){ if(confirm(q)) go(url); }
+async function extract(){ const f=$('nb').files[0]; const fd=new FormData(); if(f) fd.append('notebook', f);
+  toast('Extracting...'); const r=await fetch('/api/extract',{method:'POST',body:fd}); const j=await r.json();
+  alert((j.ok?'Done ✔\n\n':'Problem:\n\n') + j.message); refresh(); }
+function esc(s){ return String(s ?? '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const LABEL = {idle:'Ready', starting:'Starting…', rendering:'Rendering', assembling:'Adding graphics & music', uploading:'Uploading to Google Drive',
+               done:'Finished', paused:'Paused', error:'Problem', stopped:'Stopped'};
+let lastFrame = 0;
+async function refresh(){
+  let s; try { const r = await fetch('/api/status'); if(r.status===401) return location='/login'; s = await r.json(); } catch(e){ return; }
+  $('chips').innerHTML =
+    `<span class="chip ${s.status==='error'?'bad':(s.running?'ok':'')}">${LABEL[s.status]||s.status}${s.mode?' · '+(s.mode==='full'?'40 min':s.mode==='35'?'35 min':'preview'):''}</span>` +
+    `<span class="chip ${s.engine==='user'?'ok':'bad'}">${s.engine==='user'?'Your RideBuilder engine':'Stand-in engine'}</span>` +
+    `<span class="chip ${s.google?'ok':'bad'}">${s.google?'Google Drive connected':'Google Drive not connected'}</span>`;
+  $('engineWarn').style.display = s.engine==='user' ? 'none' : 'block';
+  $('bar').style.width = s.percent + '%';
+  $('done').textContent = s.minutes_total ? `${s.minutes_done} of ${s.minutes_total} min done (${s.percent}%)` : 'Nothing rendering';
+  $('left').textContent = s.time_left ? `about ${s.time_left} left` : '';
+  $('msg').textContent = (s.paused_requested && s.running ? 'Pausing… ' : '') + (s.message||'');
+  if(s.has_frame && Date.now()-lastFrame > 10000){ lastFrame=Date.now(); $('frame').src='/latest.jpg?'+lastFrame; $('frame').style.display='block'; }
+  if(!s.has_frame) $('frame').style.display='none';
+  if(s.preview){ $('previewCard').style.display='block'; const v=$('previewVid'); if(!v.src) v.src='/preview.mp4'; }
+  // rides
+  if(s.rides.length){
+    $('rides').classList.remove('dim');
+    $('rides').innerHTML = s.rides.map(r => {
+      const f4=r.files['4k']||{}, f1=r.files['1080p']||{};
+      const gb = x => x.size ? (x.size/1e9).toFixed(1)+' GB' : '';
+      const drive = (f, label) => f.drive ? `<a class="btn small" href="${esc(f.drive.view)}" target="_blank">Open in Google Drive · ${label}</a>` :
+                                    `<button class="small" disabled>${label} not on Drive yet</button>`;
+      const dl = (k, f, label) => (f.name ? `<a class="btn small alt" href="/download/${r.index}/${k}" download>Download to iPad · ${label} ${gb(f)}</a>` : '');
+      const yt = r.youtube ? `<a class="btn small alt" href="${esc(r.youtube.url)}" target="_blank">YouTube (${esc(r.youtube.privacy)})</a>`
+               : `<button class="small alt" onclick="confirmGo('/api/youtube/${r.index}','Upload this ride to YouTube as an unlisted video?')">Upload as unlisted YouTube video</button>`;
+      return `<div class="ride"><b>${esc(r.name)}</b> <span class="dim">· ${r.minutes} min · ${esc(r.date)}</span>
+        <div class="row">${drive(f4,'4K')}${drive(f1,'1080p')}${dl('1080p',f1,'1080p')}${dl('4k',f4,'4K')}${yt}</div></div>`;
+    }).join('');
+    if(s.youtube && s.youtube.status==='uploading') $('rides').insertAdjacentHTML('beforeend','<p class="dim">Uploading to YouTube…</p>');
+    if(s.youtube && s.youtube.status==='error') $('rides').insertAdjacentHTML('beforeend',`<p class="dim">YouTube: ${esc(s.youtube.message)}</p>`);
+  }
+  // setup
+  const p = s.prepare||{}; $('prep').textContent = p.status ? `— ${p.step||''} ${p.message||''}` : '— not prepared yet';
+  if(s.has_map){ $('mapBox').style.display='block'; if(!$('map').src) $('map').src='/route_map.png'; }
+  $('checkLink').style.display = s.has_checklist ? 'inline-flex' : 'none';
+  if(s.plan){
+    const name = i => (s.plan.sections[i-1]||{}).name || i;
+    $('stretches').innerHTML = '<tr><th>#</th><th>Sections</th><th>Real road</th><th>Grade</th></tr>' + s.plan.stretches.map(t =>
+      `<tr><td>${t.id}</td><td>${t.sections.map(name).map(esc).join(', ')}</td><td>km ${t.route_km_start}–${t.route_km_end} ${t.direction}bound, near ${esc(t.near)}</td><td>${t.avg_grade_pct}%</td></tr>`).join('');
+  }
+}
+async function loadLog(){ const r=await fetch('/api/log'); if(r.ok){ $('log').textContent=(await r.json()).log; } }
+$('setup').addEventListener('toggle', loadLog);
+refresh(); setInterval(refresh, 5000);
+</script>
+</body>
+</html>

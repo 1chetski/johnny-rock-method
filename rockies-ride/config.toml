@@ -1,0 +1,119 @@
+# ---------------------------------------------------------------------------
+#  Rockies Ride – settings
+#  You normally only need to change the [unreal] paths and the [panel] password.
+#  Lines starting with # are comments.
+# ---------------------------------------------------------------------------
+
+[unreal]
+# Full path to UnrealEditor-Cmd.exe (Epic Games Launcher puts it here by default).
+editor_cmd = 'C:\Program Files\Epic Games\UE_5.5\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+# The Unreal project that comes with this folder.
+project = 'unreal\RockiesRide\RockiesRide.uproject'
+map = '/Game/Ride/Maps/Icefields'
+
+[panel]
+# Change this! It is the password you type on the iPad.
+password = 'change-me'
+port = 8765
+# When the render + upload are finished, switch the computer off (for cloud GPUs).
+shutdown_when_finished = false
+
+[route]
+# Lake Louise (south) to the Columbia Icefield (north)
+south_lat = 51.40
+north_lat = 52.26
+west_lon = -117.30
+east_lon = -116.10
+# Extra terrain around the road so you can see real mountains all the way to the horizon (km)
+margin_km = 14
+
+[terrain]
+treeline_m = 2250        # trees thin out above this height
+tree_limit_m = 2400      # no trees above this height
+snow_line_m = 2500       # snow above this height
+near_spacing_m = 2.0     # detail of the terrain next to the road
+near_tile_px = 4033      # Unreal landscape size for detailed tiles
+far_tile_px = 4033       # Unreal landscape size for the far mountains
+corridor_km = 2.0        # detailed terrain this far each side of the road
+# "pcg" = Unreal PCG graph (forest density from real altitude + slope). "scatter" = same rules, pre-placed.
+forest_method = "pcg"
+
+[road]
+lane_width_m = 3.65
+shoulder_width_m = 1.6
+camera_height_m = 1.6
+# Rider position: middle of the right-hand lane
+lane_offset_m = 1.9
+
+[ride]
+fps = 30
+# Speeds in km/h for each kind of section
+speed_flat = 30
+speed_warmup = 26
+speed_tempo = 32
+speed_sprint = 38
+speed_easy = 24
+speed_recovery = 25
+speed_climb = 13.5
+speed_climb_sprint = 16
+speed_descent = 40
+speed_cooldown = 22
+# How long speed changes take to settle (seconds)
+speed_ease_seconds = 4.0
+# Cross-fade between different parts of the real road (seconds)
+fade_seconds = 2.0
+# Tiny, slow up-down movement of the camera (centimetres, seconds per cycle)
+bob_cm = 0.5
+bob_period_s = 4.0
+# Camera smoothing (seconds). Bigger = calmer.
+heading_smoothing_s = 1.6
+pitch_smoothing_s = 2.5
+# Section that is removed for the 35-minute version (1 = first section)
+remove_for_35min = 6
+
+[light]
+# Morning to midday in mid-July. The ride starts at start_time and ends at end_time.
+date = '2026-07-18'
+start_time = '09:30'
+end_time = '11:30'
+utc_offset_hours = -6     # Mountain Daylight Time
+
+[render]
+chunk_seconds = 60
+width = 3840
+height = 2160
+# Temporal anti-aliasing samples per frame: 16 = best, 8 = good, 4 = fast
+temporal_samples = 8
+warmup_frames = 64
+motion_blur_amount = 0.15
+
+[preview]
+width = 1920
+height = 1080
+temporal_samples = 4
+seconds_per_section = 20
+# Which sections to preview (1 = first). Empty = automatic (flat, climb, cool-down)
+sections = []
+
+[encode]
+video_bitrate_4k = '16M'
+video_maxrate_4k = '20M'
+video_bitrate_1080 = '8M'
+video_maxrate_1080 = '10M'
+audio_bitrate = '256k'
+keyframe_seconds = 2
+# Quality of the temporary per-minute video files (lower = better, bigger)
+intermediate_crf = 12
+output_name_40 = 'rockies_ride_40min'
+output_name_35 = 'rockies_ride_35min'
+# If RideBuilder's graphics were designed for 1080p and don't take a width/height,
+# they are drawn at this size and scaled up so they look exactly the same.
+graphics_native_height = 'auto'   # 'auto', 1080 or 2160
+
+[drive]
+folder_name = 'Ride Videos'
+# Delete the local video files after Google Drive confirms the upload (sizes + checksum match)
+delete_local_after_upload = false
+
+[youtube]
+privacy = 'unlisted'
