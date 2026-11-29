@@ -1,0 +1,15 @@
+build/
+output/
+secrets/
+rides.json
+assets.json
+RideBuilder.ipynb
+.venv/
+__pycache__/
+unreal/RockiesRide/Saved/
+unreal/RockiesRide/Intermediate/
+unreal/RockiesRide/DerivedDataCache/
+unreal/RockiesRide/Binaries/
+unreal/RockiesRide/Content/Ride/
+unreal/RockiesRide/Content/Fab/
+unreal/RockiesRide/Content/Megascans/
